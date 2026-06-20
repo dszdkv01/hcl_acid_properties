@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HCl — Кислотная обработка скважины</title>
+    <style>
+        body {font-family: 'Segoe UI', Arial, sans-serif; margin:0; background:#0f172a; color:#e2e8f0;}
+        header {background:#1e40af; padding:2rem; text-align:center;}
+        .sim {max-width:1100px; margin:30px auto; background:#1e2937; border-radius:20px; padding:2rem;}
+        .controls {display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:1.5rem;}
+        label {display:block; margin-bottom:6px; font-weight:600;}
+        input[type=range] {width:100%; accent-color:#3b82f6;}
+        .value {font-size:1.35rem; font-weight:bold; color:#60a5fa;}
+        button {background:#3b82f6; color:white; border:none; padding:16px; font-size:1.1rem; border-radius:12px; width:100%; cursor:pointer; margin-top:10px;}
+        .result {margin-top:2rem; padding:1.5rem; background:#1e2937; border-radius:12px; border:1px solid #334155;}
+        .warning {color:#f87171; font-weight:bold;}
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🛢️ Кислотная обработка скважины (HCl)</h1>
+        <p>9 класс • Свойства кислоты на практике</p>
+    </header>
+
+    <div class="sim">
+        <div class="controls">
+            <div>
+                <label>Концентрация HCl (%)</label>
+                <input type="range" id="conc" min="5" max="32" value="15" oninput="update()">
+                <div class="value"><span id="concV">15</span>% <span id="cWarn" class="warning"></span></div>
+            </div>
+            <div>
+                <label>Объём кислоты (м³)</label>
+                <input type="range" id="vol" min="30" max="350" value="120" oninput="update()">
+                <div class="value"><span id="volV">120</span> м³</div>
+            </div>
+            <div>
+                <label>Температура (°C)</label>
+                <input type="range" id="temp" min="20" max="95" value="45" oninput="update()">
+                <div class="value"><span id="tempV">45</span> °C</div>
+            </div>
+            <div>
+                <label>Время обработки (часов)</label>
+                <input type="range" id="time" min="1" max="12" value="4" oninput="update()">
+                <div class="value"><span id="timeV">4</span> ч</div>
+            </div>
+        </div>
+
+        <button onclick="simulate()">Запустить обработку скважины</button>
+
+        <div class="result" id="result" style="display:none;">
+            <h3>Результат обработки</h3>
+            <p id="obs"></p>
+            <p><strong>Эффективность очистки породы:</strong> <span id="eff">0</span>% 
+               <div style="background:#334155;height:32px;border-radius:9999px;overflow:hidden;margin:12px 0 8px;">
+                   <div id="bar" style="width:0%;height:100%;background:#3b82f6;transition:width 1.2s;"></div>
+               </div>
+            </p>
+            <div id="comment" style="margin-top:15px; line-height:1.5;"></div>
+        </div>
+    </div>
+
+    <script>
+        function update() {
+            document.getElementById('concV').textContent = document.getElementById('conc').value;
+            document.getElementById('volV').textContent = document.getElementById('vol').value;
+            document.getElementById('tempV').textContent = document.getElementById('temp').value;
+            document.getElementById('timeV').textContent = document.getElementById('time').value;
+        }
+
+        function simulate() {
+            const conc = +document.getElementById('conc').value;
+            const vol = +document.getElementById('vol').value;
+            const temp = +document.getElementById('temp').value;
+            const time = +document.getElementById('time').value;
+
+            // Время теперь сильно влияет
+            let efficiency = Math.round(
+                (conc * 2.4) + 
+                (vol * 0.16) + 
+                (temp * 0.48) + 
+                (time * 7.8) - 78
+            );
+
+            efficiency = Math.max(28, Math.min(94, efficiency));
+
+            // Штрафы
+            if (conc > 28) efficiency -= 22;
+            if (conc < 10) efficiency -= 25;
+            if (temp > 80) efficiency -= 18;
+            if (time < 2) efficiency -= 20;
+
+            let obs = `Реакция HCl с карбонатами прошла. Выделилось примерно ${Math.round(vol * 1.15)} м³ CO₂.`;
+            let comment = time > 7 ? "Длительная обработка дала хороший результат, но повышает риск коррозии." : 
+                          (efficiency > 75 ? "Отличный результат! Скважина хорошо очищена." : 
+                          "Результат средний. Можно улучшить параметры.");
+
+            if (conc > 28) comment += "<br><span class='warning'>⚠️ Слишком высокая концентрация — сильная коррозия оборудования!</span>";
+
+            document.getElementById('eff').textContent = efficiency;
+            document.getElementById('bar').style.width = efficiency + "%";
+            document.getElementById('obs').textContent = obs;
+            document.getElementById('comment').innerHTML = comment;
+            document.getElementById('result').style.display = 'block';
+        }
+
+        update();
+    </script>
+</body>
+</html>
